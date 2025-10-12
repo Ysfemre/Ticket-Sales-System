@@ -30,7 +30,7 @@ function saveInfo() {
         document.querySelector('.ShowNameText').textContent = showName;
     }
     if (showTimeInput) {
- 
+
         const date = new Date(showTimeInput);
         const hours = String(date.getHours()).padStart(2, '0');
         const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -41,7 +41,7 @@ function saveInfo() {
     seatPrices.a = aPrice || seatPrices.a;
     seatPrices.b = bPrice || seatPrices.b;
     seatPrices.c = cPrice || seatPrices.c;
-    
+
 
     recalculateTotalPrice();
     updateDisplay();
@@ -75,14 +75,14 @@ function toggleSeatSelection(seat) {
     if (isSelected) {
         totalPrice -= seatPrice;
         selectedSeats = selectedSeats.filter(s => s !== seatName);
-        seat.style.backgroundColor = '#f9f9f9'; 
-        seat.style.color = '#333'; 
+        seat.style.backgroundColor = '#f9f9f9';
+        seat.style.color = '#333';
     } else {
-        
+
         totalPrice += seatPrice;
         selectedSeats.push(seatName);
-        seat.style.backgroundColor = '#A52A2A'; 
-        seat.style.color = '#ffffff'; 
+        seat.style.backgroundColor = '#A52A2A';
+        seat.style.color = '#ffffff';
     }
 
     updateDisplay();
@@ -109,9 +109,10 @@ function generateInvoice() {
         alert("Please select a seat first!");
         return;
     }
+
     const showName = document.querySelector('.ShowNameText').textContent;
     const showTime = document.querySelector('.ShowTimeText').textContent;
-    
+
     const pdf = new jsPDF();
 
     pdf.setFontSize(22);
@@ -129,22 +130,18 @@ function generateInvoice() {
     pdf.setFontSize(12);
     selectedSeats.forEach(seat => {
         let price;
-        if (seat.includes('Vip')) {
-            price = seatPrices.vip;
-        } else if (seat.includes('A')) {
-            price = seatPrices.a;
-        } else if (seat.includes('B')) {
-            price = seatPrices.b;
-        } else if (seat.includes('C')) {
-            price = seatPrices.c;
-        }
+        if (seat.includes('Vip')) price = seatPrices.vip;
+        else if (seat.includes('A')) price = seatPrices.a;
+        else if (seat.includes('B')) price = seatPrices.b;
+        else if (seat.includes('C')) price = seatPrices.c;
+
         pdf.text(`${seat} : ${price} $`, 20, yPosition);
         yPosition += lineSpacing;
     });
 
     yPosition += 15;
     pdf.setFontSize(18);
-    pdf.text(`Total Amount : ${totalPrice} $`, 200, yPosition, { align: 'right' });
+    pdf.text(`Total Amount : ${totalPrice} $`, 180, yPosition, { align: 'right' });
 
     pdf.save("ticket.pdf");
 }
