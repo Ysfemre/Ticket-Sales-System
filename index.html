@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Sales System</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap');
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+        }
+
+        .Container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .Hall,
+        .Info {
+            background-color: #ffffff;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding: 30px;
+            align-items: center;
+            width: 1000px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .Hall {
+            margin-bottom: 20px;
+        }
+
+        .stage {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            background-color: #8B0000;
+            width: 60%;
+            border: none;
+            padding: 15px 0;
+            border-radius: 8px;
+            letter-spacing: 2px;
+        }
+
+        .CategoryA,
+        .CategoryB,
+        .CategoryC {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .a,
+        .vip,
+        .b,
+        .c {
+            min-height: 40px;
+            border: 1px solid #ddd;
+            min-width: 40px;
+            margin: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+            background-color: #f9f9f9;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .a:hover,
+        .vip:hover,
+        .b:hover,
+        .c:hover {
+            background-color: #A52A2A;
+            color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .Info {
+            align-items: stretch;
+        }
+
+        .showInfo,
+        .price,
+        .selectedChair {
+            border: 1px solid #eee;
+            font-size: 1.2rem;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+
+        button {
+            display: inline-block;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 12px 24px;
+            background-color: #8B0000;
+            color: #ffffff;
+            margin: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #610101;
+            transform: scale(1.05);
+        }
+
+        .AdminButton {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+        }
+
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+
+        .CenterInfoPage {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            width: 500px;
+            position: relative;
+        }
+
+        .CloseButton {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            font-size: 2rem;
+            color: #888;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: color 0.3s ease;
+        }
+
+        .CloseButton:hover {
+            color: #000;
+            transform: none;
+            background-color: transparent;
+        }
+
+        .Infocontainer {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input {
+            width: 90%;
+            background-color: #f0f2f5;
+            font-size: 1rem;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            background-color: #ffffff;
+            color: black;
+            border-color: #8B0000;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.2);
+        }
+
+        .ShowNameText,
+        .ShowTimeText {
+            display: inline;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="overlay"></div>
+
+    <div class="Container">
+        <div class="Hall">
+            <div class="stage">STAGE</div>
+
+            <div class="chairs">
+                <div class="CategoryA">
+                    <div class="vip">Vip 1</div><div class="vip">Vip 2</div><div class="vip">Vip 3</div><div class="vip">Vip 4</div><div class="vip">Vip 5</div><div class="vip">Vip 6</div><div class="vip">Vip 7</div><div class="vip">Vip 8</div><div class="vip">Vip 9</div><div class="vip">Vip 10</div><div class="vip">Vip 11</div><div class="vip">Vip 12</div>
+                </div>
+                <div class="CategoryA">
+                    <div class="a">A 1</div><div class="a">A 2</div><div class="a">A 3</div><div class="a">A 4</div><div class="a">A 5</div><div class="a">A 6</div><div class="a">A 7</div><div class="a">A 8</div><div class="a">A 9</div><div class="a">A 10</div><div class="a">A 11</div><div class="a">A 12</div>
+                </div>
+                <div class="CategoryB">
+                    <div class="b">B 1</div><div class="b">B 2</div><div class="b">B 3</div><div class="b">B 4</div><div class="b">B 5</div><div class="b">B 6</div><div class="b">B 7</div><div class="b">B 8</div><div class="b">B 9</div><div class="b">B 10</div><div class="b">B 11</div><div class="b">B 12</div>
+                </div>
+                <div class="CategoryC">
+                    <div class="c">C 1</div><div class="c">C 2</div><div class="c">C 3</div><div class="c">C 4</div><div class="c">C 5</div><div class="c">C 6</div><div class="c">C 7</div><div class="c">C 8</div><div class="c">C 9</div><div class="c">C 10</div><div class="c">C 11</div><div class="c">C 12</div><div class="c">C 13</div><div class="c">C 14</div><div class="c">C 15</div><div class="c">C 16</div><div class="c">C 17</div><div class="c">C 18</div>
+                </div>
+                <div class="CategoryC">
+                    <div class="c">C 19</div><div class="c">C 20</div><div class="c">C 21</div><div class="c">C 22</div><div class="c">C 23</div><div class="c">C 24</div><div class="c">C 25</div><div class="c">C 26</div><div class="c">C 27</div><div class="c">C 28</div><div class="c">C 29</div><div class="c">C 30</div><div class="c">C 31</div><div class="c">C 32</div><div class="c">C 33</div><div class="c">C 34</div><div class="c">C 35</div><div class="c">C 36</div>
+                </div>
+                <div class="CategoryC">
+                    <div class="c">C 37</div><div class="c">C 38</div><div class="c">C 39</div><div class="c">C 40</div><div class="c">C 41</div><div class="c">C 42</div><div class="c">C 43</div><div class="c">C 44</div><div class="c">C 45</div><div class="c">C 46</div><div class="c">C 47</div><div class="c">C 48</div><div class="c">C 49</div><div class="c">C 50</div><div class="c">C 51</div><div class="c">C 52</div><div class="c">C 53</div><div class="c">C 54</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="Info">
+            <div class="showInfo">
+                <div class="ShowNameText">Julius Caesar</div>
+                <span> --- </span>
+                <div class="ShowTimeText">20:00</div>
+            </div>
+            <div class="selectedChair">Selected Seat(s) : </div>
+            <div class="price">Total Amount = 0 $</div>
+            <button onclick="generateInvoice()">Print Invoice</button>
+        </div>
+    </div>
+
+    <button class="AdminButton" onclick="openAdminPanel()">Admin</button>
+
+    <div class="CenterInfoPage">
+        <button class="CloseButton" onclick="closeAdminPanel()">&times;</button>
+        <div class="Infocontainer">
+            <input class="ShowName" id="show_name" type="text" placeholder="Show Name">
+            <input class="ShowTime" id="show_time" type="datetime-local" placeholder="Show Time">
+            <input class="dollar" id="Vip_price" type="number" placeholder="Vip Price" min="0">
+            <input class="dollar" id="A_price" type="number" placeholder="Category A Price" min="0">
+            <input class="dollar" id="B_price" type="number" placeholder="Category B Price" min="0">
+            <input class="dollar" id="C_price" type="number" placeholder="Category C Price" min="0">
+        </div>
+        <button class="SaveButton" onclick="saveInfo()">Save</button>
+    </div>
+
+    <script src="script.js">
+
+    </script>
+</body>
+</html>
