@@ -139,7 +139,7 @@ function generateInvoice() {
             price = seatPrices.c;
         }
         pdf.text(`${seat} : ${price} $`, 20, yPosition);
-        yPosition += lineSpacin;
+        yPosition += lineSpacing;
     });
 
     yPosition += 15;
